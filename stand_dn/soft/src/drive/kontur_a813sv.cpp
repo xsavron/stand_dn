@@ -1,0 +1,79 @@
+#include "include/drive/kontur_a813sv.h"
+
+Kontur_A813SV::Kontur_A813SV(QPointer<Connection> &connection) : Drive(connection)
+{
+    qDebug() << "Kontur_A813SV()";
+
+    if (checkConnection() == true)
+    {
+        // Загрузка настроек привода
+        connection_->io("dbg.mode standby");
+        connection_->io("anc.level 0");
+        connection_->io("meas.range 255");
+    }
+}
+
+Kontur_A813SV::~Kontur_A813SV()
+{
+    if (checkConnection() == true) {
+        // Сброс несохранённых параметров
+        connection_->io("load");
+        connection_->io("su.exit");
+    }
+    qDebug() << "~Kontur_A813SV()";
+}
+
+QString Kontur_A813SV::getSerial()
+{
+    return connection_->io("serial");
+}
+
+bool Kontur_A813SV::checkConnection()
+{
+    QString serialNumber = "";
+    serialNumber = getSerial();
+    if (connection_->isConnected() && serialNumber != "") { // Если привод ответил на запрос, то ...
+        if ( serialNumber != "000000" && serialNumber != "00000" )
+            connection_->io( "su " + crc32coder( serialNumber + "kontur-10sv" ) );
+        return true;
+    }
+    else { // ... иначе
+        return false;
+    }
+}
+
+void Kontur_A813SV::setGetPosition(const double &azimInDeg, const double &tiltInDeg, double &azimOutDeg, double &tiltOutDeg)
+{
+    double azimOutPrevDeg, tiltOutPrevDeg;
+
+    int i =0; // Обнуленииие счетчика циклов
+    azimOutDeg = NAN;
+    tiltOutDeg = NAN;
+
+    do {
+        i++; // Инкрементация счетчика
+
+        azimOutPrevDeg = azimOutDeg; // Текущее положение помечается как предыдущее
+        tiltOutPrevDeg = tiltOutDeg;
+
+        connection_->io("ant.hold.az " + QString::number(azimInDeg)); // Запрос на изменение положения
+        connection_->io("ant.hold.tl " + QString::number(tiltInDeg));
+
+        azimOutDeg = (connection_->io("ant.azim.deg")).toDouble();  // Считывание текущего положения
+        tiltOutDeg = (connection_->io("ant.tilt.deg")).toDouble();
+    }
+    // Цикл повторяется до тех пор, пока текущее положение отличается от предыдущего
+    // и количество запросов меньше 100 и заданное положение отличается от текущего меньше чем на 0.2 градуса
+    while ( i<100 && ( (azimOutDeg != azimOutPrevDeg) || (tiltOutDeg != tiltOutPrevDeg) || ( fabs(azimInDeg - azimOutDeg) > 0.2 ) || ( fabs(tiltInDeg - tiltOutDeg) > 0.2 ) ) );
+
+    qDebug() << "fabs( {azimInDeg = " << azimInDeg << "} - {azimOutDeg = " << azimOutDeg << "} ) = "
+             << fabs(azimInDeg - azimOutDeg)
+             << "fabs( {tiltInDeg = " << tiltInDeg << "} - {tiltOutDeg = " << tiltOutDeg << "}) = "
+             << fabs(tiltInDeg - tiltOutDeg);
+}
+
+void Kontur_A813SV::setPosition(const double azimInDeg, const double tiltInDeg)
+{
+    double azimOutDeg, tiltOutDeg;  // Вспомогательные параметры
+    setGetPosition(azimInDeg, tiltInDeg, azimOutDeg, tiltOutDeg); // Запрос на изменение положения
+}

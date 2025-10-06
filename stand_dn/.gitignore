@@ -1,0 +1,19 @@
+﻿# Temp files
+.*
+*.*~
+*.pro.user
+
+# ASV qt files
+*.avtosave
+
+# Readme files
+readme*.*
+
+# Do not ignore
+!.gitignore
+!.gitattributes
+
+# Build directories
+_*
+build*
+/Результаты проверок
