@@ -1,9 +1,9 @@
 #include "include/task/task.h"
 
-int Task::driveWasConnected_ = -1;
+int Task::driverWasConnected_ = -1;
 int Task::instrumentWasConnected_ = -1;
 
-Task::Task(Drive *drive, Instrument *instrument) : drive_(drive), instrument_(instrument)
+Task::Task(Driver *driver, Instrument *instrument) : driver_(driver), instrument_(instrument)
 {
     qDebug() << "Task()";
 }
@@ -60,19 +60,19 @@ void Task::checkInstrumentConnection_()
     }
 }
 
-void Task::checkDriveConnection_()
+void Task::checkDriverConnection_()
 // Проверка наличия связи с приводом
 {
-    driveIsConnected_ = drive_->checkConnection();
+    driverIsConnected_ = driver_->checkConnection();
 
-    if (driveIsConnected_ != driveWasConnected_) { // Если состояние подключения изменилось
-        if (driveIsConnected_ == true) { // Если ПОДКЛЮЧЕН
-            driveWasConnected_ = true;
+    if (driverIsConnected_ != driverWasConnected_) { // Если состояние подключения изменилось
+        if (driverIsConnected_ == true) { // Если ПОДКЛЮЧЕН
+            driverWasConnected_ = true;
             emit echo("Привод подключен.");
-            emit echoNumber(drive_->getSerial());
+            emit echoNumber(driver_->getSerial());
         }
         else { // Если НЕ ПОДКЛЮЧЕН
-            driveWasConnected_ = false;
+            driverWasConnected_ = false;
             emit echo("Нет связи с антенным приводом. Проверить электропитание и канал связи.", Qt::red);
         }
     }

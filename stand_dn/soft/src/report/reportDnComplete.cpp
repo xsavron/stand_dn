@@ -1,7 +1,7 @@
 #include "include/report/reportDnComplete.h"
 
-ReportDnComplete::ReportDnComplete(const QString &description, const QString &driveSerialNumber, const QString &remark):
-    ReportDn(description, driveSerialNumber, remark)
+ReportDnComplete::ReportDnComplete(const QString &description, const QString &driverSerialNumber, const QString &remark):
+    ReportDn(description, driverSerialNumber, remark)
 {
     qDebug() << "ReportDnComplete()";
 }

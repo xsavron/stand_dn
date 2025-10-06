@@ -59,7 +59,7 @@ QString ConnectionComUSB::io(QString command)
             if (response_.contains("\r\n>")) { // Если радар ответил на запрос, то ...
                 //qDebug() << "socketComUSB: "<< response_;
                 // Парсер ответа отделяет ответ от служебных символов
-                response_.replace(QRegExp(".* (?=.*)|\r\n>"),"");
+                response_.replace(QRegExp(".* (?=.*)|\r\n>").cap(1),"");
 
                 break; // ... выход из цикла
             }

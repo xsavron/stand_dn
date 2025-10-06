@@ -3,8 +3,8 @@
 #include "include/task/taskAdjustmentDN.h"
 #include "include/data/dataDnPlot.h"
 
-TaskAdjustmentDN::TaskAdjustmentDN(Drive *drive, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id)
-    : Task(drive, instrument), waveguideSwitch_(waveguideSwitch), report_(report), id_(id)
+TaskAdjustmentDN::TaskAdjustmentDN(Driver *driver, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id)
+    : Task(driver, instrument), waveguideSwitch_(waveguideSwitch), report_(report), id_(id)
 {
     qDebug() << "taskAdjustmentDN()";
 
@@ -48,7 +48,7 @@ TaskAdjustmentDN::TaskAdjustmentDN(Drive *drive, Instrument *instrument, Wavegui
     findLimits();
     f_correctBeamWidth_ = std::bind(&TaskAdjustmentDN::correctBeamWidth, this, _1);
 
-    statusDrive = isOk;
+    statusDriver = isOk;
     statusInstrument = isOk;
 }
 
@@ -85,7 +85,7 @@ TaskAdjustmentDN::~TaskAdjustmentDN()
 
     delete report_;
     delete instrument_;
-    delete drive_;
+    delete driver_;
     delete waveguideSwitch_;
 
     qDebug() << "~TaskAdjustmentDN()";
@@ -307,9 +307,9 @@ int TaskAdjustmentDN::execute_()
     emit setProgress(0);
 
     checkInstrumentConnection_(); // Однократная проверка: существует ли связь с измерительным прибором?
-    checkDriveConnection_(); // Однократная проверка: существует ли связь с антенным блоком?
+    checkDriverConnection_(); // Однократная проверка: существует ли связь с антенным блоком?
 
-    if (!driveIsConnected_ || !instrumentIsConnected_) { // Если отсутствует связь с прибором или приводом , то ...
+    if (!driverIsConnected_ || !instrumentIsConnected_) { // Если отсутствует связь с прибором или приводом , то ...
         qDebug() << "TaskAdjustmentDN->execute_() fail";
         emit echo("Проверка завершена с ошибкой.", Qt::red);
         return 0; // ... выполнение execute_() прекращается
@@ -318,7 +318,7 @@ int TaskAdjustmentDN::execute_()
     // Калибровка по коэффициенту усиления
     emit echo("Калибровка трактов по рупорной антенне.");
 
-    drive_->setPosition(azimSetDeg_[0], -27.0); // Отведение зеркала антенны влево-вниз
+    driver_->setPosition(azimSetDeg_[0], -27.0); // Отведение зеркала антенны влево-вниз
     if ( !gainCalibration() ) { // Калибровка по коэффициенту усиления
         if ( !isFinished_ ) {
             emit echo("Задача остановлена. Приняты некорректные данные от измерительного прибора", Qt::red);
@@ -329,7 +329,7 @@ int TaskAdjustmentDN::execute_()
     // Сканирование в азимутальной плоскости и предварительная обработка данных
     setProgress( 0 );
     emit echo("Оценка диаграммы направленности в азимутальной плоскости.");
-    drive_->setPosition(azimSetDeg_[0], 0.0);
+    driver_->setPosition(azimSetDeg_[0], 0.0);
     if ( !scanAzim() ) { // Сканирование и считывание уровней мощности
         res = 0;
         if ( !isFinished_ ) {
@@ -337,7 +337,7 @@ int TaskAdjustmentDN::execute_()
         }
         goto done;
     }
-    drive_->setPosition(0.0, 0.0);
+    driver_->setPosition(0.0, 0.0);
     processing(azimGetDeg_, powerAzim_, azimSize_, dataReportAzim_); // Обработка полученных данных
     normalizationPower(powerAzim_, freqSize_, azimSize_); // Нормировка уровней мощности
     write_dn_data_file(azim, azimGetDeg_, powerAzim_, azimSize_, dataReportAzim_); // Запись данных мощности в файл
@@ -345,7 +345,7 @@ int TaskAdjustmentDN::execute_()
     // Сканирование в плоскости наклона и предварительная обработка данных
     setProgress( 50 );
     emit echo("Оценка диаграммы направленности в плоскости наклона.");
-    drive_->setPosition(0.0, tiltSetDeg_[0]);
+    driver_->setPosition(0.0, tiltSetDeg_[0]);
     if ( !scanTilt() ) { // Сканирование и считывание уровней мощности
         res = 0;
         if ( !isFinished_ ) {
@@ -353,7 +353,7 @@ int TaskAdjustmentDN::execute_()
         }
         goto done;
     }
-    drive_->setPosition(0.0, 0.0);
+    driver_->setPosition(0.0, 0.0);
     processing(tiltGetDeg_, powerTilt_, tiltSize_, dataReportTilt_); // Обработка полученных данных
     normalizationPower(powerTilt_, freqSize_, tiltSize_); // Нормировка уровней мощности
     write_dn_data_file(tilt, tiltGetDeg_, powerTilt_, tiltSize_, dataReportTilt_); // Запись данных мощности в файл
@@ -370,7 +370,7 @@ int TaskAdjustmentDN::execute_()
 
     // Завершение
     done:
-    drive_->setPosition(0.0, 0.0);
+    driver_->setPosition(0.0, 0.0);
     setProgress( 0 );
 
     if ( statusInstrument == isOk ) {
@@ -481,7 +481,7 @@ int TaskAdjustmentDN::scanAzim()
         emit setProgress( 100.0*az / (azimSize_-1) );
 //        azimGetDeg_[az] = 0;
 
-        drive_->setGetPosition(azimSetDeg_[az], 0.0, azimGetDeg_[az], tiltDeg);
+        driver_->setGetPosition(azimSetDeg_[az], 0.0, azimGetDeg_[az], tiltDeg);
         wait(25);
         qDebug() << "-----     azimDeg = " << azimGetDeg_[az] << "tiltDeg = " << tiltDeg;
         instrument_->turnAverage(Instrument::on); // Включение режима усреднения
@@ -513,7 +513,7 @@ int TaskAdjustmentDN::scanTilt()
         emit setProgress( 100.0*tl / (tiltSize_-1) );
 //        tiltGetDeg_[tl] = 0;
 
-        drive_->setGetPosition(0.0, tiltSetDeg_[tl], azimDeg, tiltGetDeg_[tl]);
+        driver_->setGetPosition(0.0, tiltSetDeg_[tl], azimDeg, tiltGetDeg_[tl]);
         wait(25);
         qDebug() << "-----     azimDeg = " << azimDeg << "tiltDeg = " << tiltGetDeg_[tl] ;
         instrument_->turnAverage(Instrument::on); // Включение режима усреднения

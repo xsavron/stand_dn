@@ -6,7 +6,7 @@
 class TaskStandbyOnly : public Task
 {
 public:
-    TaskStandbyOnly(Drive *drive, Instrument *instrument);
+    TaskStandbyOnly(Driver *driver, Instrument *instrument);
     ~TaskStandbyOnly();
 private:
     int execute_();

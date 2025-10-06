@@ -17,7 +17,7 @@ MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow)
 {
-    _CONFIG = CONFIG::MASTER; // Выбор конфигурации задач и оборудования
+    _CONFIG = CONFIG::KDN; // Выбор конфигурации задач и оборудования
 
     qDebug() << "MainWindow()";
     ui->setupUi(this); // Создание объекта главной формы
@@ -26,14 +26,14 @@ MainWindow::MainWindow(QWidget *parent) :
     resetAllPointers(); // Сброс всех указателей и запуск следующей задачи
 
     dialog_host_ = new Dialog_host();
-    dialog_drive_ = new Dialog_drive();
+    dialog_driver_ = new Dialog_driver();
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
     delete dialog_host_;
-    delete dialog_drive_;
+    delete dialog_driver_;
     qDebug() << "~MainWindow()";
 }
 
@@ -121,28 +121,28 @@ void MainWindow::config_cbox_object()
     {
     case CONFIG::KDN:
     {
-        ui->comboBox_Drive->addItems( cfg::_A813_106_109 );
-        ui->comboBox_Drive->addItems( cfg::_A813M );
+        ui->comboBox_Driver->addItems( cfg::_A813_106_109 );
+        ui->comboBox_Driver->addItems( cfg::_A813M );
         break;
     }
     case CONFIG::IKBO:
     {
-        ui->comboBox_Drive->addItems( cfg::_A813SV );
-        ui->comboBox_Drive->addItems( cfg::_ARRAY_TUKN_468341 );
-        ui->comboBox_Drive->addItems( cfg::_1A813M );
-        ui->comboBox_Drive->addItems( cfg::_2A813M );
-        ui->comboBox_Drive->addItems( cfg::_1A813SV );
+        ui->comboBox_Driver->addItems( cfg::_A813SV );
+        ui->comboBox_Driver->addItems( cfg::_ARRAY_TUKN_468341 );
+        ui->comboBox_Driver->addItems( cfg::_1A813M );
+        ui->comboBox_Driver->addItems( cfg::_2A813M );
+        ui->comboBox_Driver->addItems( cfg::_1A813SV );
         break;
     }
     case CONFIG::MASTER:
     {
-        ui->comboBox_Drive->addItems( cfg::_A813_106_109 );
-        ui->comboBox_Drive->addItems( cfg::_A813M );
-        ui->comboBox_Drive->addItems( cfg::_A813SV );
-        ui->comboBox_Drive->addItems( cfg::_ARRAY_TUKN_468341 );
-        ui->comboBox_Drive->addItems( cfg::_1A813M );
-        ui->comboBox_Drive->addItems( cfg::_2A813M );
-        ui->comboBox_Drive->addItems( cfg::_1A813SV );
+        ui->comboBox_Driver->addItems( cfg::_A813_106_109 );
+        ui->comboBox_Driver->addItems( cfg::_A813M );
+        ui->comboBox_Driver->addItems( cfg::_A813SV );
+        ui->comboBox_Driver->addItems( cfg::_ARRAY_TUKN_468341 );
+        ui->comboBox_Driver->addItems( cfg::_1A813M );
+        ui->comboBox_Driver->addItems( cfg::_2A813M );
+        ui->comboBox_Driver->addItems( cfg::_1A813SV );
         break;
     }
     }
@@ -158,9 +158,9 @@ void MainWindow::resetAllPointers()
 // Сброс всех указателей
 {
     instrumentConnection_ = nullptr;
-    driveConnection_ = nullptr;
+    driverConnection_ = nullptr;
     instrument_ = nullptr;
-    drive_ = nullptr;
+    driver_ = nullptr;
     waveguideSwitchConnection_ = nullptr;
     waveguideSwitch_ = nullptr;
     report_ = nullptr;
@@ -183,24 +183,24 @@ void  MainWindow::on_comboBox_Task_currentTextChanged(const QString &arg1)
     qDebug() << "Set task:" << arg1;
 
     Task::instrumentWasConnected_ = -1;
-    Task::driveWasConnected_ = -1;
+    Task::driverWasConnected_ = -1;
 
-    const QStandardItemModel* model = dynamic_cast< QStandardItemModel * >( ui->comboBox_Drive->model() );
+    const QStandardItemModel* model = dynamic_cast< QStandardItemModel * >( ui->comboBox_Driver->model() );
     QStandardItem* item;
 
     // Настройка зависимых виджетов
     if (ui->comboBox_Task->currentText() == "") {
-        ui->comboBox_Drive->setEnabled(false); // lock drive list
+        ui->comboBox_Driver->setEnabled(false); // lock driver list
         ui->comboBox_Report->setEnabled(false); // Lock report list
     }
     else
     {
-        ui->comboBox_Drive->setEnabled(true); // Unlock drive list
+        ui->comboBox_Driver->setEnabled(true); // Unlock driver list
     }
 
     if (ui->comboBox_Task->currentText().contains("диаграммы направленности"))
     {
-        for (int index = 0; index < ui->comboBox_Drive->count(); index++) // Lock some drives in list
+        for (int index = 0; index < ui->comboBox_Driver->count(); index++) // Lock some drivers in list
         {
             item = model->item( index );
             item->setEnabled(false);
@@ -216,7 +216,7 @@ void  MainWindow::on_comboBox_Task_currentTextChanged(const QString &arg1)
     }
     if (ui->comboBox_Task->currentText().contains("нулей антенны"))
     {
-        for (int index = 0; index < ui->comboBox_Drive->count(); index++) // Lock other drives in list
+        for (int index = 0; index < ui->comboBox_Driver->count(); index++) // Lock other drivers in list
         {
             item = model->item( index );
             item->setEnabled(false);
@@ -228,7 +228,6 @@ void  MainWindow::on_comboBox_Task_currentTextChanged(const QString &arg1)
         ui->comboBox_Instrument->setCurrentIndex(2); // Set SMB-100A
         ui->comboBox_Report->setEnabled(false);  // Lock report list
     }
-    ui->comboBox_Drive->setCurrentIndex(0);
 
     stopAndRunNewTask( standbyOnly ); // Run task
 }
@@ -242,28 +241,28 @@ void MainWindow::on_comboBox_Instrument_currentTextChanged(const QString &arg1)
     stopAndRunNewTask( standbyOnly ); // Run task
 }
 
-void MainWindow::on_comboBox_Drive_currentTextChanged(const QString &arg1)
+void MainWindow::on_comboBox_Driver_currentTextChanged(const QString &arg1)
 // Обработчик выпадающего списка антенных приводов
 {
-    qDebug() << "Set drive:" << arg1;
+    qDebug() << "Set driver:" << arg1;
 
-    Task::driveWasConnected_ = -1;
+    Task::driverWasConnected_ = -1;
 
     // Настройка зависимого виджета серийного номера
-    if (ui->comboBox_Drive->currentText() != "") {
-        ui->le_drive_number->setEnabled(true);
+    if (ui->comboBox_Driver->currentText() != "") {
+        ui->le_driver_number->setEnabled(true);
     }
     else {
-        ui->le_drive_number->setText(""); // Сброс серийного номера
-        ui->le_drive_number->setEnabled(false);
+        ui->le_driver_number->setText(""); // Сброс серийного номера
+        ui->le_driver_number->setEnabled(false);
     }
 
     // Настройка зависимого виджета протокола
-    if (ui->comboBox_Drive->currentText().isEmpty())
+    if (ui->comboBox_Driver->currentText().isEmpty())
     {
         ui->comboBox_Report->setCurrentIndex(0); // Протокол не задан
     }
-    else if ( ui->comboBox_Drive->currentText().contains("ВЩР ТЮКН") ) {
+    else if ( ui->comboBox_Driver->currentText().contains("ВЩР ТЮКН") ) {
         ui->comboBox_Report->setCurrentIndex(2); // Установка протокола без отклонения ДН от нуля
     }
     else
@@ -299,7 +298,7 @@ void MainWindow::on_pushButton_startTask_clicked()
         info("Измерительный прибор - не задан.", Qt::red);
         fail_flag = true;
     }
-    if (ui->comboBox_Drive->currentText() == "") {
+    if (ui->comboBox_Driver->currentText() == "") {
         info("Объект проверки - не задан.", Qt::red);
         fail_flag = true;
     }
@@ -352,7 +351,7 @@ void MainWindow::ui_is_busy(bool enable)
     ui->pushButton_startTask->setEnabled(!enable);
     ui->menu_bar->setEnabled(!enable);
     ui->frame_cboxes->setEnabled(!enable);
-    ui->le_drive_number->setEnabled(!enable);
+    ui->le_driver_number->setEnabled(!enable);
 }
 
 void MainWindow::initInstrument()
@@ -386,52 +385,52 @@ void MainWindow::initInstrument()
     }
 }
 
-void MainWindow::initDrive()
+void MainWindow::initDriver()
 // Инициализация антенного привода и его интерфейса
 {
     // Выбор антенного привода
-    if ( ui->comboBox_Drive->currentText() == "" ) {
-        qDebug() << "No Drive";
+    if ( ui->comboBox_Driver->currentText() == "" ) {
+        qDebug() << "No Driver";
         return;
     }
 
-    if ( ui->comboBox_Drive->currentText().contains(": А813-")
-         || ui->comboBox_Drive->currentText().contains("ТЮКН.468341.040") )
+    if ( ui->comboBox_Driver->currentText().contains(": А813-")
+         || ui->comboBox_Driver->currentText().contains("ТЮКН.468341.040") )
     {
-        driveConnection_ = new ConnectionComBU("com1");
-        drive_ = new Kontur_A813(driveConnection_);
+        driverConnection_ = new ConnectionComBU("com1");
+        driver_ = new Kontur_A813(driverConnection_);
         return;
     }
 
-    if ( ui->comboBox_Drive->currentText().contains(": А813М-")
-         || (ui->comboBox_Drive->currentText().contains("ВЩР ТЮКН") && !ui->comboBox_Drive->currentText().contains("ТЮКН.468341.040")) )
+    if ( ui->comboBox_Driver->currentText().contains(": А813М-")
+         || (ui->comboBox_Driver->currentText().contains("ВЩР ТЮКН") && !ui->comboBox_Driver->currentText().contains("ТЮКН.468341.040")) )
     {
-        driveConnection_ = new ConnectionComTechnology("com2");
-        drive_ = new Kontur_A813M(driveConnection_);
+        driverConnection_ = new ConnectionComTechnology("com2");
+        driver_ = new Kontur_A813M(driverConnection_);
         return;
     }
 
-    if ( ui->comboBox_Drive->currentText().contains(": 1А813М-") ) {
-        driveConnection_ = new ConnectionComUSB("com3", 115200);
-        drive_ = new Kontur_1A813M(driveConnection_);
+    if ( ui->comboBox_Driver->currentText().contains(": 1А813М-") ) {
+        driverConnection_ = new ConnectionComUSB("com3", 115200);
+        driver_ = new Kontur_1A813M(driverConnection_);
         return;
     }
 
-    if ( ui->comboBox_Drive->currentText().contains(": 2А813М-") ) {
-        driveConnection_ = new ConnectionComUSB("com3", 115200);
-        drive_ = new Kontur_2A813M(driveConnection_);
+    if ( ui->comboBox_Driver->currentText().contains(": 2А813М-") ) {
+        driverConnection_ = new ConnectionComUSB("com3", 115200);
+        driver_ = new Kontur_2A813M(driverConnection_);
         return;
     }
 
-    if ( ui->comboBox_Drive->currentText().contains(": А813СВ") ) {
-        driveConnection_ = new ConnectionComUSB("com3", 921600);
-        drive_ = new Kontur_A813SV(driveConnection_);
+    if ( ui->comboBox_Driver->currentText().contains(": А813СВ") ) {
+        driverConnection_ = new ConnectionComUSB("com3", 921600);
+        driver_ = new Kontur_A813SV(driverConnection_);
         return;
     }
 
-    if ( ui->comboBox_Drive->currentText().contains(": 1А813СВ") ) {
-        driveConnection_ = new ConnectionComUSB("com3", 921600);
-        drive_ = new Kontur_1A813SV(driveConnection_);
+    if ( ui->comboBox_Driver->currentText().contains(": 1А813СВ") ) {
+        driverConnection_ = new ConnectionComUSB("com3", 921600);
+        driver_ = new Kontur_1A813SV(driverConnection_);
         return;
     }
 }
@@ -440,8 +439,8 @@ void MainWindow::initWaveguideSwitch()
 // Инициализация волноводного переключателя и его интерфейса
 {
     // Управление волноводным переключателем выполняется через интерфейс локатора Контур-10Ц
-    if( dynamic_cast< ConnectionComBU* >(driveConnection_.data()) ) { // Если тип driveConnection_ приводится к ConnectionComBU, то ...
-        waveguideSwitchConnection_ = driveConnection_;
+    if( dynamic_cast< ConnectionComBU* >(driverConnection_.data()) ) { // Если тип driverConnection_ приводится к ConnectionComBU, то ...
+        waveguideSwitchConnection_ = driverConnection_;
     }
     else {
         waveguideSwitchConnection_ = new ConnectionComBU("com1");
@@ -452,14 +451,10 @@ void MainWindow::initWaveguideSwitch()
 void MainWindow::initReport()
 {
     if ( ui->comboBox_Report->currentText().contains("без отклонений") ) {
-        report_ = new reportDnWithoutZeros(ui->comboBox_Drive->currentText(),
-                                           ui->le_drive_number->text(),
-                                           ui->le_remark->text()); // Инициализация отчета
+        report_ = new reportDnWithoutZeros(ui->comboBox_Driver->currentText(), ui->le_driver_number->text(), ui->le_remark->text()); // Инициализация отчета
     }
     if ( ui->comboBox_Report->currentText().contains("полный") ) {
-        report_ = new ReportDnComplete(ui->comboBox_Drive->currentText(),
-                                       ui->le_drive_number->text(),
-                                       ui->le_remark->text()); // Инициализация отчета
+        report_ = new ReportDnComplete(ui->comboBox_Driver->currentText(), ui->le_driver_number->text(), ui->le_remark->text()); // Инициализация отчета
     }
 }
 
@@ -500,37 +495,37 @@ void MainWindow::runNewTask_(const TaskName &taskName)
         // Do nothing
         return;
     case standbyOnly: // Только режим ожидания с опросом выбранного привода
-        initDrive();
+        initDriver();
         initInstrument();
-        task_ = new TaskStandbyOnly(drive_, instrument_);
+        task_ = new TaskStandbyOnly(driver_, instrument_);
         break;
 
     case controlDN: // Контроль характеристик диаграммы направленности
-        initDrive();
+        initDriver();
         initInstrument();
         initWaveguideSwitch();
         initReport();
-        task_ = new TaskControlDn(drive_, instrument_, waveguideSwitch_, report_, ui->comboBox_Drive->currentText());
+        task_ = new TaskControlDn(driver_, instrument_, waveguideSwitch_, report_, ui->comboBox_Driver->currentText());
         break;
 
     case adjustmentDN: // Настройка характеристик диаграммы направленности
-        initDrive();
+        initDriver();
         initInstrument();
         initWaveguideSwitch();
         initReport();
-        task_ = new TaskAdjustmentDN(drive_, instrument_, waveguideSwitch_, report_, ui->comboBox_Drive->currentText());
+        task_ = new TaskAdjustmentDN(driver_, instrument_, waveguideSwitch_, report_, ui->comboBox_Driver->currentText());
         break;
 
     case controlZeros: // Контроль "нулей" радара
-        initDrive();
+        initDriver();
         initInstrument();
-        task_ = new TaskFindZeros(drive_, instrument_);
+        task_ = new TaskFindZeros(driver_, instrument_);
         break;
 
     case adjustmentZeros: // Настройка "нулей" радара
-        initDrive();
+        initDriver();
         initInstrument();
-        task_ = new TaskFindZerosAndSave(drive_, instrument_);
+        task_ = new TaskFindZerosAndSave(driver_, instrument_);
         break;
     }
 
@@ -538,8 +533,8 @@ void MainWindow::runNewTask_(const TaskName &taskName)
     taskThread_ = new QThread();
 
     // Передача новой задачи и её компонентов (необходимых классов) в отдельный поток
-    if (driveConnection_) { driveConnection_->moveToThread(taskThread_); } // Соединение с приводом
-    if (drive_) { drive_->moveToThread(taskThread_); } // Привод
+    if (driverConnection_) { driverConnection_->moveToThread(taskThread_); } // Соединение с приводом
+    if (driver_) { driver_->moveToThread(taskThread_); } // Привод
     if (instrumentConnection_) { instrumentConnection_->moveToThread(taskThread_); } // Соединение с измерительным прибором
     if (instrument_) { instrument_->moveToThread(taskThread_); } // Измерительный прибор
     if (waveguideSwitchConnection_) { waveguideSwitchConnection_->moveToThread(taskThread_); } // Соединение с волноводным переключателем
@@ -575,7 +570,7 @@ void MainWindow::connectTask_()
     // Приём информации для отображения в главной форме
     QObject::connect(task_, SIGNAL(echo(QString, QColor)), this, SLOT(info(QString, QColor)));
     QObject::connect(task_,SIGNAL(setProgress(int)), this, SLOT(setProgress(int)));
-    QObject::connect(task_,SIGNAL(echoNumber(QString)), this, SLOT(setDriveNumber(QString)));
+    QObject::connect(task_,SIGNAL(echoNumber(QString)), this, SLOT(setDriverNumber(QString)));
 
     QObject::connect(task_,SIGNAL(requestToOpenSaveMessage(int&)), this, SLOT(openSaveMessage(int&)), Qt::BlockingQueuedConnection);
     QObject::connect(task_,SIGNAL(requestToTest(int&)), this, SLOT(openTestMessage(int&)), Qt::BlockingQueuedConnection);
@@ -645,13 +640,13 @@ void MainWindow::openTestMessage(int &result)
     result = msgBox.exec();
 }
 
-void MainWindow::set_drive_number(QString number)
+void MainWindow::setDriverNumber(QString number)
 {
     if (number.length() == 6)
     {
         number.chop(1); // Без последнего символа
     }
-    ui->le_drive_number->setText( number );
+    ui->le_driver_number->setText( number );
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -671,9 +666,9 @@ void MainWindow::on_action_host_triggered()
     dialog_host_->open();
 }
 
-void MainWindow::on_action_drive_triggered()
+void MainWindow::on_action_driver_triggered()
 {
-     dialog_drive_->open();
+     dialog_driver_->open();
 }
 
 }

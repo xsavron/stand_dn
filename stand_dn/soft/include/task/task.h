@@ -2,7 +2,7 @@
 #define TASK_H
 
 #include <QObject>
-#include "include/drive/drive.h"
+#include "include/driver/driver.h"
 #include "include/instrument/instrument.h"
 #include "include/data/dataDnPlot.h"
 
@@ -15,23 +15,23 @@ class Task : public QObject
     Q_OBJECT
 
 public:    
-    Task(Drive *drive = NULL, Instrument *instrument = NULL);
+    Task(Driver *driver = NULL, Instrument *instrument = NULL);
     virtual ~Task();
-    static int driveWasConnected_; // Флаг наличия связи с антенным блоком в прошлом
+    static int driverWasConnected_; // Флаг наличия связи с антенным блоком в прошлом
     static int instrumentWasConnected_;  // Флаг наличия связи с измерительным инструментом в прошлом
 
 protected:
-    Drive *drive_;
+    Driver *driver_;
     Instrument *instrument_;
     bool isFinished_;
     bool instrumentIsRefused;
-    bool driveIsRefused;
+    bool driverIsRefused;
     virtual int execute_() = 0;
 
-    int driveIsConnected_;
+    int driverIsConnected_;
     int instrumentIsConnected_;
 
-    void checkDriveConnection_();
+    void checkDriverConnection_();
     void checkInstrumentConnection_();
     void wait(int counts);
 

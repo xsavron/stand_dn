@@ -1,7 +1,7 @@
 #include "include/task/taskControlDN.h"
 
-TaskControlDn::TaskControlDn(Drive *drive, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id )
-    : TaskAdjustmentDN( drive, instrument, waveguideSwitch, report, id )
+TaskControlDn::TaskControlDn( Driver *driver, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id )
+    : TaskAdjustmentDN( driver, instrument, waveguideSwitch, report, id )
 {
     qDebug() << "taskControlDN()";
     f_correctBeamWidth_ = std::bind(&TaskControlDn::correctBeamWidth, this, _1);

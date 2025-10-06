@@ -7,21 +7,23 @@
 QT       += core gui
 QT       += serialport
 QT       += network
+
 QT       += axcontainer
 QT       += gui
+#QT       += core5compat
 
-CONFIG   += qwt
+ CONFIG   += qwt
 
-INCLUDEPATH += C:/Qwt-6.1.3/include
-DEPENDPATH += C:/Qwt-6.1.3/include
-win32:CONFIG(release, debug|release): LIBS += -LC:/Qwt-6.1.3/lib/ -lqwt
-else:win32:CONFIG(debug, debug|release): LIBS += -LC:/Qwt-6.1.3/lib/ -lqwtd
-else:unix: LIBS += -LC:/Qwt-6.1.3/lib/ -lqwt
+ INCLUDEPATH += C:/Qwt-6.1.3/include
+ DEPENDPATH += C:/Qwt-6.1.3/include
+ win32:CONFIG(release, debug|release): LIBS += -LC:/Qwt-6.1.3/lib/ -lqwt
+ else:win32:CONFIG(debug, debug|release): LIBS += -LC:/Qwt-6.1.3/lib/ -lqwtd
+ else:unix: LIBS += -LC:/Qwt-6.1.3/lib/ -lqwt
 
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
-TARGET = stand_dn
+TARGET = kdn
 TEMPLATE = app
 
 # The following define makes your compiler emit warnings if you use
@@ -43,13 +45,13 @@ SOURCES += \
     src/connections/connectionLanRS.cpp \
     src/data/dataDnPlot.cpp \
     src/data/dataDnReport.cpp \
-    src/drive/drive.cpp \
-    src/drive/kontur_1a813m.cpp \
-    src/drive/kontur_1a813sv.cpp \
-    src/drive/kontur_2a813m.cpp \
-    src/drive/kontur_a813.cpp \
-    src/drive/kontur_a813m.cpp \
-    src/drive/kontur_a813sv.cpp \
+    src/driver/driver.cpp \
+    src/driver/kontur_1a813m.cpp \
+    src/driver/kontur_1a813sv.cpp \
+    src/driver/kontur_2a813m.cpp \
+    src/driver/kontur_a813.cpp \
+    src/driver/kontur_a813m.cpp \
+    src/driver/kontur_a813sv.cpp \
     src/instrument/instrument.cpp \
     src/instrument/smb100a.cpp \
     src/instrument/zvl13.cpp \
@@ -66,7 +68,7 @@ SOURCES += \
     src/task/taskFindZeros.cpp \
     src/task/taskFindZerosAndSave.cpp \
     src/task/taskStandbyOnly.cpp \
-    src/ui/dialog_drive.cpp \
+    src/ui/dialog_driver.cpp \
     src/ui/dialog_host.cpp \
     src/ui/mainwindow.cpp
 
@@ -82,13 +84,13 @@ HEADERS  += \
     include/connections/connectionLanRS.h \
     include/data/dataDnPlot.h \
     include/data/dataDnReport.h \
-    include/drive/drive.h \
-    include/drive/kontur_1a813m.h \
-    include/drive/kontur_1a813sv.h \
-    include/drive/kontur_2a813m.h \
-    include/drive/kontur_a813.h \
-    include/drive/kontur_a813m.h \
-    include/drive/kontur_a813sv.h \
+    include/driver/driver.h \
+    include/driver/kontur_1a813m.h \
+    include/driver/kontur_1a813sv.h \
+    include/driver/kontur_2a813m.h \
+    include/driver/kontur_a813.h \
+    include/driver/kontur_a813m.h \
+    include/driver/kontur_a813sv.h \
     include/instrument/instrument.h \
     include/instrument/smb100a.h \
     include/instrument/zvl13.h \
@@ -104,11 +106,11 @@ HEADERS  += \
     include/task/taskFindZeros.h \
     include/task/taskFindZerosAndSave.h \
     include/task/taskStandbyOnly.h \
-    include/ui/dialog_drive.h \
+    include/ui/dialog_driver.h \
     include/ui/dialog_host.h \
     include/ui/mainwindow.h \
 
 FORMS    += \
-    src/ui/dialog_drive.ui \
+    src/ui/dialog_driver.ui \
     src/ui/dialog_host.ui \
     src/ui/mainwindow.ui

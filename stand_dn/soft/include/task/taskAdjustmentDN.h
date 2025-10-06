@@ -14,7 +14,7 @@ using namespace std::placeholders;
 class TaskAdjustmentDN : public Task
 {
 public:
-    TaskAdjustmentDN(Drive *drive, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id);
+    TaskAdjustmentDN(Driver *driver, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id);
     ~TaskAdjustmentDN();
 
 protected:
@@ -83,7 +83,7 @@ private:
     { azim = 0, tilt };
 
     enum Status_t {isFailed = 0, isOk};
-    Status_t statusInstrument, statusDrive;
+    Status_t statusInstrument, statusDriver;
 
     int (TaskAdjustmentDN::*pm)();
 

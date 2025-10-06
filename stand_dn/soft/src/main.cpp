@@ -51,6 +51,6 @@ void messageHandler(QtMsgType type, const QMessageLogContext &context, const QSt
         case QtFatalMsg:    out << "FTL "; break;
     }
     // Записываем в вывод категорию сообщения и само сообщение
-    out << context.category << ": " << msg << endl;
+    out << context.category << ": " << msg;
     out.flush();    // Очищаем буферизированные данные
 }

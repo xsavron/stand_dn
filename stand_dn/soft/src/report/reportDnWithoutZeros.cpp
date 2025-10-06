@@ -1,7 +1,7 @@
 #include "include/report/reportDnWithoutZeros.h"
 
-reportDnWithoutZeros::reportDnWithoutZeros(const QString &description, const QString &driveSerialNumber, const QString &remark):
-    ReportDn(description, driveSerialNumber, remark)
+reportDnWithoutZeros::reportDnWithoutZeros(const QString &description, const QString &driverSerialNumber, const QString &remark):
+    ReportDn(description, driverSerialNumber, remark)
 {
     qDebug() << "reportDnWithoutZeros()";
 }

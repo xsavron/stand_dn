@@ -7,7 +7,7 @@
 class TaskFindZerosAndSave : public TaskFindZeros
 {
 public:
-    TaskFindZerosAndSave(Drive *drive, Instrument *instrument);
+    TaskFindZerosAndSave(Driver *driver, Instrument *instrument);
     ~TaskFindZerosAndSave();
 
     int execute_();

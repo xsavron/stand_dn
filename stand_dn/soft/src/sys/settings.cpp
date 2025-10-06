@@ -29,41 +29,63 @@ namespace settings
             return def;
         }
 
-        QVariant get_drive_def_val(const Drive_name &drv, const Drive_key &key)
+        QVariant get_driver_def_val(const Driver_name &drv, const Driver_key &key)
         {
             QVariant def;
 
             switch (drv)
             {
-            case Drive_name::_1A813M:
+            case Driver_name::_A813M:
                 switch (key)
                 {
-                case Drive_key::freq:
+                case Driver_key::freq:
                     def = 9350;
                     break;
-                case Drive_key::litera:
+                case Driver_key::litera:
                     def = "21 21";
                     break;
                 }
                 break;
-            case Drive_name::_2A813M:
+            case Driver_name::_1A813M:
                 switch (key)
                 {
-                case Drive_key::freq:
+                case Driver_key::freq:
+                    def = 9350;
+                    break;
+                case Driver_key::litera:
+                    def = "21 21";
+                    break;
+                }
+                break;
+            case Driver_name::_2A813M:
+                switch (key)
+                {
+                case Driver_key::freq:
                     def = 9365;
                     break;
-                case Drive_key::litera:
+                case Driver_key::litera:
                     def = "6 6";
                     break;
                 }
                 break;
-            case Drive_name::_1A813SV:
+            case Driver_name::_A813SV:
                 switch (key)
                 {
-                case Drive_key::freq:
+                case Driver_key::freq:
                     def = 9350;
                     break;
-                case Drive_key::litera:
+                case Driver_key::litera:
+                    def = "21 21 21 21";
+                    break;
+                }
+                break;
+            case Driver_name::_1A813SV:
+                switch (key)
+                {
+                case Driver_key::freq:
+                    def = 9350;
+                    break;
+                case Driver_key::litera:
                     def = "21 21 21 21";
                     break;
                 }
@@ -132,19 +154,19 @@ namespace settings
         // void apply_example()
         // {
         //     int idx=3;
-        //     const Drive_name var = static_cast<const Drive_name>(idx);
+        //     const Driver_name var = static_cast<const Driver_name>(idx);
 
-        //     int freq = read_value( var, Drive_key::freq, 9360 ).toInt();
-        //     QString litera = read_value( var, Drive_key::litera, "25 25 25 25" ).toString();
+        //     int freq = read_value( var, Driver_key::freq, 9360 ).toInt();
+        //     QString litera = read_value( var, Driver_key::litera, "25 25 25 25" ).toString();
 
-        //     std::cout << " get_value(var, Drive_key::freq)=" << freq
-        //               << " get_value(var, Drive_key::litera)=" << litera.toStdString()
+        //     std::cout << " get_value(var, Driver_key::freq)=" << freq
+        //               << " get_value(var, Driver_key::litera)=" << litera.toStdString()
         //               << std::endl;
 
-        //     write_value( var, Drive_key::freq, 9345 );
-        //     write_value( var, Drive_key::litera, "23 23" );
-        //     // write_value(Drive_name::_1A813M, Drive_key::freq, 9345);
-        //     // write_value(Drive_name::_1A813M, Drive_key::litera, "23 23");
+        //     write_value( var, Driver_key::freq, 9345 );
+        //     write_value( var, Driver_key::litera, "23 23" );
+        //     // write_value(Driver_name::_1A813M, Driver_key::freq, 9345);
+        //     // write_value(Driver_name::_1A813M, Driver_key::litera, "23 23");
         // }
     }
 
@@ -174,28 +196,28 @@ namespace settings
         return read_value<Host_name, Host_key>( Host_name::Hosts, Host_key::host_smb_100a, def ).toString();
     }
 
-    // Drives -----------------------
+    // Drivers -----------------------
 
-    void save_drive_freq(const Drive_name &drv, const int &freq)
+    void save_driver_freq(const Driver_name &drv, const int &freq)
     {
-        write_value<Drive_name, Drive_key>( drv, Drive_key::freq, freq );
+        write_value<Driver_name, Driver_key>( drv, Driver_key::freq, freq );
     }
 
-    int get_drive_freq(const Drive_name &drv)
+    int get_driver_freq(const Driver_name &drv)
     {
-        QVariant def = get_drive_def_val( drv, Drive_key::freq );
-        return read_value<Drive_name, Drive_key>( drv, Drive_key::freq, def ).toInt();
+        QVariant def = get_driver_def_val( drv, Driver_key::freq );
+        return read_value<Driver_name, Driver_key>( drv, Driver_key::freq, def ).toInt();
     }
 
-    void save_drive_litera(const Drive_name &drv, const QString &litera)
+    void save_driver_litera(const Driver_name &drv, const QString &litera)
     {
-        write_value<Drive_name, Drive_key>( drv, Drive_key::litera, litera );
+        write_value<Driver_name, Driver_key>( drv, Driver_key::litera, litera );
     }
 
-    QString get_drive_litera(const Drive_name &drv)
+    QString get_driver_litera(const Driver_name &drv)
     {
-        QVariant def = get_drive_def_val( drv, Drive_key::litera );
-        return read_value<Drive_name, Drive_key>( drv, Drive_key::litera, def ).toString();
+        QVariant def = get_driver_def_val( drv, Driver_key::litera );
+        return read_value<Driver_name, Driver_key>( drv, Driver_key::litera, def ).toString();
     }
 
 }

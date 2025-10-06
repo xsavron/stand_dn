@@ -69,7 +69,7 @@ QString ConnectionComTechnology::io(QString command)
         // Проверка корректности принятого сообщения
         if (isValid) { // Если принтое сообщение достоверно, то ...
             // Парсер ответа отделяет ответ от служебных символов
-            response_.replace(QRegExp(".* (?=.*)|\n\r>"),"");
+            response_.replace(QRegExp(".* (?=.*)|\n\r>").cap(1),"");
         }
         else { // ... иначе
             response_ = "";
