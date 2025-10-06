@@ -5,7 +5,7 @@
 #include "include/report/graph.h"
 #include <QThread>
 #include "include/task/task.h"
-#include "include/drive/drive.h"
+#include "include/driver/driver.h"
 #include "include/instrument/instrument.h"
 #include "include/report/reportDn.h"
 #include "include/connections/connection.h"
@@ -16,12 +16,12 @@
 
 #include "include/instrument/zvl13.h"
 #include "include/instrument/smb100a.h"
-#include "include/drive/kontur_a813.h"
-#include "include/drive/kontur_a813m.h"
-#include "include/drive/kontur_1a813m.h"
-#include "include/drive/kontur_2a813m.h"
-#include "include/drive/kontur_a813sv.h"
-#include "include/drive/kontur_1a813sv.h"
+#include "include/driver/kontur_a813.h"
+#include "include/driver/kontur_a813m.h"
+#include "include/driver/kontur_1a813m.h"
+#include "include/driver/kontur_2a813m.h"
+#include "include/driver/kontur_a813sv.h"
+#include "include/driver/kontur_1a813sv.h"
 #include "include/connections/connectionComBU.h"
 #include "include/connections/connectionComTechnology.h"
 #include "include/connections/connectionComUSB.h"
@@ -34,7 +34,7 @@
 #include "include/report/reportDnComplete.h"
 #include "include/report/reportDnWithoutZeros.h"
 #include "dialog_host.h"
-#include "dialog_drive.h"
+#include "dialog_driver.h"
 
 #include <QDebug> // qDedug()
 #include <QMessageBox>
@@ -75,7 +75,7 @@ public:
 
 public slots:
     void info(QString text, QColor color = Qt::black); // Выдача информации в главную форму
-    void set_drive_number(QString number);
+    void setDriverNumber(QString number);
 
 signals:
     void finishTask(); // Запрос на полное завершение текущей задачи
@@ -87,8 +87,8 @@ private:
     Task *task_;
     ReportDn *report_;
     //ReportMonocle *reportMonocle_;
-    Drive *drive_;
-    QPointer<Connection> driveConnection_;
+    Driver *driver_;    
+    QPointer<Connection> driverConnection_;
 
     Instrument *instrument_;
     QPointer<Connection> instrumentConnection_;
@@ -97,7 +97,7 @@ private:
     QPointer<Connection> waveguideSwitchConnection_;
 
     Dialog_host *dialog_host_;
-    Dialog_drive *dialog_drive_;
+    Dialog_driver *dialog_driver_;
 
     enum TaskName // Выполняемые задачи
     {
@@ -114,7 +114,7 @@ private:
     void config_cbox_instrument();
     void config_cbox_object();
     void config_cbox_report();
-    void initDrive(); // Инициализация антенного привода и его интерфейса
+    void initDriver(); // Инициализация антенного привода и его интерфейса
     void initInstrument(); // Инициализация инструмента измерения и его интерфейса
     void initWaveguideSwitch(); // Инициализация волноводного переключателя и его интерфейса
     void initReport(); // Инициализация отчета надлежащего вида
@@ -133,8 +133,8 @@ private slots:
     void runNewTask_(const TaskName &taskName); // Создание новой задачи
 
     void on_comboBox_Task_currentTextChanged(const QString &arg1);
-    void on_comboBox_Drive_currentTextChanged(const QString &arg1);
     void on_comboBox_Instrument_currentTextChanged(const QString &arg1);
+    void on_comboBox_Driver_currentTextChanged(const QString &arg1);
     void on_comboBox_Report_currentTextChanged(const QString &arg1);
     void on_pushButton_startTask_clicked(); // Обработчик кнопки "Начать проверку"
     void on_pushButton_stopTask_clicked(); // Обработчик кнопки "Остановить проверку"
@@ -147,7 +147,7 @@ private slots:
 
     void on_action_exit_triggered();
     void on_action_host_triggered();
-    void on_action_drive_triggered();
+    void on_action_driver_triggered();
 };
 
 }

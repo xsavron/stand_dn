@@ -2,8 +2,8 @@
 #include <QApplication>
 #include "include/task/taskFindZerosAndSave.h"
 
-TaskFindZerosAndSave::TaskFindZerosAndSave(Drive *drive, Instrument *instrument) :
-    TaskFindZeros(drive, instrument)
+TaskFindZerosAndSave::TaskFindZerosAndSave(Driver *driver, Instrument *instrument) :
+    TaskFindZeros(driver, instrument)
 {
     qDebug() << "taskFindZerosAndSave()";
 
@@ -33,7 +33,7 @@ int TaskFindZerosAndSave::execute_()
 
     switch (response) { // Парсер ответа на запрос о сохранении
     case QMessageBox::Save : // Если "Сохранить"
-        drive_->saveRawCenter(azimNewRawCenter_, tiltNewRawCenter_); // Сохранение новых значений
+        driver_->saveRawCenter(azimNewRawCenter_, tiltNewRawCenter_); // Сохранение новых значений
         emit echo("Новые значения параметров СОХРАНЕНЫ в ПЗУ антенного блока.", Qt::blue);
         break;
     case QMessageBox::Cancel: // Если "Отклонить"
@@ -48,7 +48,7 @@ int TaskFindZerosAndSave::execute_()
 
     switch (response) { // Парсер ответа на запрос
     case QMessageBox::Ok : // Если "Ok"
-        if ( drive_->test() ) { // Наземный тест
+        if ( driver_->test() ) { // Наземный тест
             emit echo("Тест пройден успешно.", Qt::blue);
         }
         else {

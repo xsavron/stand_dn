@@ -17,7 +17,7 @@ class ReportDn : public QObject
     Q_OBJECT
 
 public:
-    ReportDn(const QString & description, const QString & driveSerialNumber, const QString & remark);
+    ReportDn(const QString & description, const QString & driverSerialNumber, const QString & remark);
     virtual ~ReportDn();
     void Create(DataDnPlot *dataGraphAzim, DataDnPlot *dataGraphTilt,
                 const DataDnReport *dataTableAzim, const DataDnReport *dataTableTilt);
@@ -27,7 +27,7 @@ signals:
 
 protected:
     QString description_;
-    QString driveSerialNumber_;
+    QString driverSerialNumber_;
     QString remark_;
 
     void setStyles_();

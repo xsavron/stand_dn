@@ -7,7 +7,7 @@ class ReportDnComplete : public ReportDn
 {
 
 public:
-    ReportDnComplete(const QString & description, const QString & driveSerialNumber, const QString & remark);
+    ReportDnComplete(const QString & description, const QString & driverSerialNumber, const QString & remark);
     virtual ~ReportDnComplete();
 
 private:

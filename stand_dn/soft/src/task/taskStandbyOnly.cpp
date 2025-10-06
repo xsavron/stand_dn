@@ -1,14 +1,14 @@
 #include "include/task/taskStandbyOnly.h"
 
-TaskStandbyOnly::TaskStandbyOnly(Drive *drive, Instrument *instrument)
-    : Task(drive, instrument)
+TaskStandbyOnly::TaskStandbyOnly(Driver *driver, Instrument *instrument)
+    : Task(driver, instrument)
 {
     qDebug() << "taskStandbyOnly()";
 }
 
 TaskStandbyOnly::~TaskStandbyOnly()
 {
-    if (drive_ != NULL) { delete drive_; };
+    if (driver_ != NULL) { delete driver_; };
     if (instrument_ != NULL) { delete instrument_; };
     qDebug() << "~TaskStandbyOnly()";
 }
@@ -19,8 +19,8 @@ int TaskStandbyOnly::execute_()
 
     while (!isFinished_) { // Пока не получен запрос на полное завершение задачи ...
 
-        if (drive_ != NULL) {
-            checkDriveConnection_(); // ... проверка: существует ли связь с приводом?
+        if (driver_ != NULL) {
+            checkDriverConnection_(); // ... проверка: существует ли связь с приводом?
         }
         if (instrument_ != NULL) {
             checkInstrumentConnection_();

@@ -6,7 +6,7 @@
 class TaskControlDn : public TaskAdjustmentDN
 {
 public:
-    TaskControlDn( Drive *drive, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id );
+    TaskControlDn( Driver *driver, Instrument *instrument, WaveguideSwitch *waveguideSwitch, ReportDn *report, QString id );
 
 private:
     void correctBeamWidth(DataDnReport *data);

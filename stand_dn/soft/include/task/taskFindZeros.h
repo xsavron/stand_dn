@@ -6,7 +6,7 @@
 class TaskFindZeros : public Task
 {
 public:
-    TaskFindZeros(Drive *drive, Instrument *instrument);
+    TaskFindZeros(Driver *driver, Instrument *instrument);
     ~TaskFindZeros();
 
 protected:

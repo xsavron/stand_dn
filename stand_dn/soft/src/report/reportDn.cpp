@@ -4,8 +4,8 @@
 #include <QDesktopServices>
 #include <QObject>
 
-ReportDn::ReportDn(const QString &description, const QString &driveSerialNumber, const QString &remark):
-    description_(description), driveSerialNumber_(driveSerialNumber), remark_(remark)
+ReportDn::ReportDn(const QString &description, const QString &driverSerialNumber, const QString &remark):
+    description_(description), driverSerialNumber_(driverSerialNumber), remark_(remark)
 {
     qDebug() << "ReportDn()";
     // Построение графика на отдельной форме
@@ -221,7 +221,7 @@ void ReportDn::setObjectDescription_() {
     para_->querySubObject("Range()")->dynamicCall("InsertparagraphAfter()"); // Новый параграф следом
     para_->querySubObject("Range()")->setProperty("Text","Дата: " + dateTime.toString("dd.MM.yyyy") + ". Время: "+dateTime.toString("hh:mm")+". "
         + "Объект проверки: " + description_.remove(QRegularExpression(".*Индекс изделия: "))
-        + ( ( driveSerialNumber_ != "" && driveSerialNumber_ != "00000" ) ? (", № "+driveSerialNumber_) : "")+".\n"
+        + ( ( driverSerialNumber_ != "" && driverSerialNumber_ != "00000" ) ? (", № "+driverSerialNumber_) : "")+".\n"
         + (remark_ != "" ? ("Примечание: "+remark_+'.') : "") );
     para_->querySubObject("Range()")->setProperty("Style","Обычный"); // Применение стиля
 }

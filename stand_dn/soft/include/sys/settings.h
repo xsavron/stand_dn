@@ -14,13 +14,13 @@ Q_NAMESPACE
 enum Host_name { Hosts = 0 };
 enum Host_key { host_zvl_13 = 0, host_smb_100a };
 
-enum Drive_name { _1A813M = 0, _2A813M, _1A813SV, count };
-enum Drive_key { freq = 0, litera };
+enum Driver_name { _A813M = 0, _1A813M, _2A813M, _A813SV, _1A813SV, count };
+enum Driver_key { freq = 0, litera };
 
 Q_ENUM_NS(Host_name)
 Q_ENUM_NS(Host_key)
-Q_ENUM_NS(Drive_name)
-Q_ENUM_NS(Drive_key)
+Q_ENUM_NS(Driver_name)
+Q_ENUM_NS(Driver_key)
 
 void save_host_zvl_13(const QString &host);
 QString get_host_zvl_13();
@@ -28,11 +28,11 @@ QString get_host_zvl_13();
 void save_host_smb_100a(const QString &host);
 QString get_host_smb_100a();
 
-void save_drive_freq(const Drive_name &drv, const int &freq);
-int     get_drive_freq(const Drive_name &drv);
+void save_driver_freq(const Driver_name &drv, const int &freq);
+int     get_driver_freq(const Driver_name &drv);
 
-void save_drive_litera(const Drive_name &drv, const QString &litera);
-QString get_drive_litera(const Drive_name &drv);
+void save_driver_litera(const Driver_name &drv, const QString &litera);
+QString get_driver_litera(const Driver_name &drv);
 
 }
 

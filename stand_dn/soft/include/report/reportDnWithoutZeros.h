@@ -7,7 +7,7 @@ class reportDnWithoutZeros : public ReportDn
 {
 
 public:
-    reportDnWithoutZeros(const QString & description, const QString & driveSerialNumber, const QString & remark);
+    reportDnWithoutZeros(const QString & description, const QString & driverSerialNumber, const QString & remark);
     virtual ~reportDnWithoutZeros();
 
 private:

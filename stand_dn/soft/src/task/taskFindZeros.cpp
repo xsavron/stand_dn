@@ -2,7 +2,7 @@
 #include <iterator> // std::distance
 #include "include/task/taskFindZeros.h"
 
-TaskFindZeros::TaskFindZeros(Drive *drive, Instrument *instrument) : Task(drive, instrument)
+TaskFindZeros::TaskFindZeros(Driver *driver, Instrument *instrument) : Task(driver, instrument)
 {
     qDebug() << "taskFindZeros()";
 
@@ -25,9 +25,9 @@ int TaskFindZeros::execute_()
     emit setProgress(0);
 
     checkInstrumentConnection_(); // Однократная проверка: существует ли связь с измерительным прибором?
-    checkDriveConnection_(); // Однократная проверка: существует ли связь с антенным блоком?
+    checkDriverConnection_(); // Однократная проверка: существует ли связь с антенным блоком?
 
-    if (!driveIsConnected_ || !instrumentIsConnected_) { // Если отсутствует связь с прибором или приводом , то ...
+    if (!driverIsConnected_ || !instrumentIsConnected_) { // Если отсутствует связь с прибором или приводом , то ...
         qDebug() << "TaskCreateDn->execute_() fail";
         emit echo("Проверка завершена с ошибкой.", Qt::red);
         return 0; // ... выполнение run_() прекращается
@@ -39,7 +39,7 @@ int TaskFindZeros::execute_()
     run_(); // ... выполняется целевая функция задачи
 
     // Завершение
-    drive_->setPosition(0,0);
+    driver_->setPosition(0,0);
     instrument_->finalSet();
     qDebug() << "TaskFindZeros->execute_() finished";
 
@@ -51,12 +51,12 @@ void TaskFindZeros::run_()
     double nc1, nc2, azimMinuteShift, tiltMinuteShift;
     int signAzim, signTilt;
 
-    drive_->setPosition(0.0, 0.0);
-    drive_->getUnitSigns( signAzim, signTilt);
-    findFrequency( drive_->get_center_freq() );    if (isFinished_) {return;}
+    driver_->setPosition(0.0, 0.0);
+    driver_->getUnitSigns( signAzim, signTilt);
+    findFrequency( driver_->get_center_freq() );    if (isFinished_) {return;}
 
     // Прием "сырых" значений нулей
-    drive_->getRawCenter(azimRawCenter_, tiltRawCenter_);
+    driver_->getRawCenter(azimRawCenter_, tiltRawCenter_);
     emit echo("Исходые значения нулей:\t"
         "ant.azim.center "+QString::number(azimRawCenter_)+";\t"
         "ant.tilt.center "+QString::number(tiltRawCenter_)+".");
@@ -64,8 +64,8 @@ void TaskFindZeros::run_()
     // Предварительное запоминание новых значений нулей
     azimNewRawCenter_ = azimRawCenter_;
     tiltNewRawCenter_ = tiltRawCenter_;
-    azimNewDegCenter_ = drive_->toDegree(azimNewRawCenter_ - azimRawCenter_);
-    tiltNewDegCenter_ = drive_->toDegree(tiltNewRawCenter_ - tiltRawCenter_);
+    azimNewDegCenter_ = driver_->toDegree(azimNewRawCenter_ - azimRawCenter_);
+    tiltNewDegCenter_ = driver_->toDegree(tiltNewRawCenter_ - tiltRawCenter_);
 
     double azimDiv, azimStep;
     double tiltDiv, tiltStep;
@@ -109,7 +109,7 @@ void TaskFindZeros::run_()
 
         // Расчёт смещения электрической оси
         azimNewDegCenter_ = (nc1 + nc2)/2; // Среднее по двум сканам направление электрической оси (вещественное число)
-        azimNewRawCenter_ = azimRawCenter_ + signAzim * drive_->toRaw(azimNewDegCenter_) ;  // Направление электрической оси в отсчетах датчика (целое число)
+        azimNewRawCenter_ = azimRawCenter_ + signAzim * driver_->toRaw(azimNewDegCenter_) ;  // Направление электрической оси в отсчетах датчика (целое число)
 
         if (azimNewRawCenter_ > 4095) azimNewRawCenter_ -= 4095;
         if (azimNewRawCenter_ < 0) azimNewRawCenter_ += 4095;
@@ -138,7 +138,7 @@ void TaskFindZeros::run_()
 
         // Расчёт среднего смещения по двум сканам
         tiltNewDegCenter_ = (nc1 + nc2)/2; // Среднее по двум сканам направление электрической оси (вещественное число)
-        tiltNewRawCenter_ = tiltRawCenter_ + signTilt * drive_->toRaw(tiltNewDegCenter_) ;  // Направление электрической оси в отсчетах датчика (целое число)
+        tiltNewRawCenter_ = tiltRawCenter_ + signTilt * driver_->toRaw(tiltNewDegCenter_) ;  // Направление электрической оси в отсчетах датчика (целое число)
 
         if (tiltNewRawCenter_ > 4095) tiltNewRawCenter_ -= 4095;
         if (tiltNewRawCenter_ < 0) tiltNewRawCenter_ += 4095;
@@ -231,7 +231,7 @@ void TaskFindZeros::deleteTiltArrays()
 TaskFindZeros::~TaskFindZeros()
 {
     delete instrument_;
-    delete drive_;
+    delete driver_;
     qDebug() << "~TaskFindZeros()";
 }
 
@@ -242,12 +242,12 @@ void TaskFindZeros::scanAzim()
     qDebug() << "scanAzim: tiltNewDegCenter_ = " << tiltNewDegCenter_;
 
     for (int az=0; az < azimSize_; az++) { // Перебор по углам азимута
-        drive_->setGetPosition(azimDegSet_[az], tiltNewDegCenter_, azimDegGet_[az], tiltDegGet);
+        driver_->setGetPosition(azimDegSet_[az], tiltNewDegCenter_, azimDegGet_[az], tiltDegGet);
 
         // Усреднение мощности kAvrgPower_ раз
         azimPower_[az] = 0;
         for (int k = 0; k < kAvrgPower_; k++) {
-            azimPower_[az] += drive_->getPower();
+            azimPower_[az] += driver_->getPower();
         }
         azimPower_[az] /= kAvrgPower_;
 
@@ -264,12 +264,12 @@ void TaskFindZeros::scanTilt()
     qDebug() << "scanTilt: azimNewDegCenter_ = " << azimNewDegCenter_;
 
     for (int tl=0; tl < tiltSize_; tl++) { // Перебор по углам наклона
-        drive_->setGetPosition(azimNewDegCenter_, tiltDegSet_[tl], azimDegGet, tiltDegGet_[tl]);
+        driver_->setGetPosition(azimNewDegCenter_, tiltDegSet_[tl], azimDegGet, tiltDegGet_[tl]);
 
         // Усреднение мощности kAvrgPower_ раз
         tiltPower_[tl] = 0;
         for (int k = 0; k < kAvrgPower_; k++) {
-            tiltPower_[tl] += drive_->getPower();
+            tiltPower_[tl] += driver_->getPower();
         }
         tiltPower_[tl] /= kAvrgPower_;
 
@@ -364,7 +364,7 @@ void TaskFindZeros::findFrequency( const int &center_freq_mhz )
         freq += freqStep;
         instrument_->setRFKhz(freq);
         Sleep(100); // Маленькая пауза, для того, чтобы генератор и радар успели перестроиться
-        powerCurr = drive_->getPower();
+        powerCurr = driver_->getPower();
 //        fprintf(stderr, "powerCurr=%f\n", powerCurr);
         if ( (powerMax < powerCurr) || ( i == -I2 ) ) {
             powerMax = powerCurr;
